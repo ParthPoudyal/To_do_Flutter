@@ -1,21 +1,25 @@
-# flutter_project_app
+# Flutter Todo List App
 
-A new Flutter project.
+A simple and efficient todo list application built with Flutter and Hive for local data storage.
+
+## Features
+
+- ✅ Create, read, update, and delete tasks
+- 🎯 Set task priorities (High/Normal)  
+- ⭐ High priority tasks display with star indicator
+- 📱 Sort tasks by completion status and priority
+- 💾 Local storage with Hive database
+- 🎨 Clean and intuitive user interface
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+1. Clone this repository
+2. Run `flutter pub get`
+3. Run `flutter packages pub run build_runner build`
+4. Run `flutter run`
 
-A few resources to get you started if this is your first Flutter project:
+## Tech Stack
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-
-Flutter Project 2025 : Parth Poudyal
-2027 CSIT 
-Deerwalk Institute of Technology
+- **Flutter** - UI framework
+- **Hive** - Local database
+- **Google Fonts** - Typography
