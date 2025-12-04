@@ -24,9 +24,9 @@ class MyApp extends StatelessWidget {
       title: 'Flutter Demo',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF103F3A), 
-          primary: const Color(0xFF103F3A),   
-          secondary: const Color(0xFFF9FFD9),
+          seedColor: const Color.fromARGB(255, 36, 38, 38), 
+          primary: const Color.fromARGB(255, 36, 38, 38),   
+          secondary: const Color(0xFFFFEFC3),
           surface: const Color.fromARGB(255, 255, 255, 255),    
         ),
         fontFamily: GoogleFonts.titilliumWeb().fontFamily,
@@ -49,12 +49,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    const AllTaskPage(),
-    const CompletedTaskPage(),
-    const CreateTaskPage(),
-  ];
-
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -64,14 +58,14 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //this is the navbar
       appBar: AppBar(
         title: Center(
           child: Text(
             widget.title,
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 28,
+              color: Theme.of(context).colorScheme.surface,
+              fontWeight: FontWeight.w300,
+              fontSize: 40,
               fontFamily: GoogleFonts.zeyada().fontFamily,
             ),
           )
@@ -79,24 +73,23 @@ class _HomePageState extends State<HomePage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       
-      
+      // CHANGE THIS SECTION:
+      body: _selectedIndex == 0 
+        ? AllTaskPage(onSwitchToCreateTask: () => _onItemTapped(2)) // ADD callback
+        : _selectedIndex == 1 
+          ? const CompletedTaskPage()
+          : const CreateTaskPage(),
     
-      
-      //this will contain the body of the page
-      body: _pages[_selectedIndex],
-      
-      
-      //this will contain the bottom navigation bar
       bottomNavigationBar: BottomNavigationBar(
-        
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.list),label: 'All Tasks',),
-          BottomNavigationBarItem(icon: Icon(Icons.check_circle),label: 'Completed',),
-          BottomNavigationBarItem(icon: Icon(Icons.add),label: 'Create Task',),
+          BottomNavigationBarItem(icon: Icon(Icons.list), label: 'All Tasks'),
+          BottomNavigationBarItem(icon: Icon(Icons.check_circle), label: 'Completed'),
+          BottomNavigationBarItem(icon: Icon(Icons.add), label: 'Create Task'),
         ],
-
         currentIndex: _selectedIndex,
-        selectedItemColor: Theme.of(context).colorScheme.primary,
+        selectedItemColor: const Color(0xFFFFEFC3),
+        unselectedItemColor: const Color.fromARGB(39, 255, 255, 255),
+        backgroundColor: Theme.of(context).colorScheme.primary,
         onTap: _onItemTapped,
       ),
     );

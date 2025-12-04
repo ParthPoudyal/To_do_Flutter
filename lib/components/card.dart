@@ -5,7 +5,7 @@ class TaskCard extends StatefulWidget {
   final String title;
   final String description;
   final bool isCompleted;
-  final String? priority; // Add priority property
+  final String? priority;
   final Function(bool)? onStatusChanged;
   final VoidCallback? onDelete;
 
@@ -14,7 +14,7 @@ class TaskCard extends StatefulWidget {
     required this.title,
     required this.description,
     this.isCompleted = false,
-    this.priority, // Add priority parameter
+    this.priority,
     this.onStatusChanged,
     this.onDelete,
   });
@@ -25,7 +25,8 @@ class TaskCard extends StatefulWidget {
 
 class _TaskCardState extends State<TaskCard> {
   late bool isCompleted;
-  Timer? _longPressTimer;
+  int _tapCount = 0;
+  Timer? _doubleTapTimer;
 
   @override
   void initState() {
@@ -36,21 +37,25 @@ class _TaskCardState extends State<TaskCard> {
   @override
   void didUpdateWidget(TaskCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Update state when widget properties change
     if (oldWidget.isCompleted != widget.isCompleted) {
-      isCompleted = widget.isCompleted;
+      setState(() {
+        isCompleted = widget.isCompleted;
+      });
     }
   }
 
-  void _startLongPressTimer() {
-    _longPressTimer = Timer(const Duration(milliseconds: 800), () {
-      _deleteTask();
-    });
-  }
-
-  void _cancelLongPressTimer() {
-    _longPressTimer?.cancel();
-    _longPressTimer = null;
+  void _handleTap() {
+    _tapCount++;
+    
+    if (_tapCount == 1) {
+      _doubleTapTimer = Timer(const Duration(milliseconds: 300), () {
+        _tapCount = 0;
+      });
+    } else if (_tapCount == 2) {
+      _doubleTapTimer?.cancel();
+      _toggleStatus();
+      _tapCount = 0;
+    }
   }
 
   void _toggleStatus() {
@@ -78,9 +83,8 @@ class _TaskCardState extends State<TaskCard> {
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
-        // Auto-close after 1 second
-        Timer(const Duration(seconds: 1), () {
-          if (Navigator.of(context).canPop()) {
+        Timer(const Duration(seconds: 2), () {
+          if (mounted && Navigator.of(context).canPop()) {
             Navigator.of(context).pop();
           }
         });
@@ -105,7 +109,7 @@ class _TaskCardState extends State<TaskCard> {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w500,
-                    color: Theme.of(context).colorScheme.primary
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -119,20 +123,58 @@ class _TaskCardState extends State<TaskCard> {
 
   @override
   Widget build(BuildContext context) {
-      return SizedBox(
-      width: double.infinity,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          minHeight: 150
+    return Dismissible(
+      key: Key(widget.title + widget.description),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        constraints: const BoxConstraints(minHeight: 150),
+        decoration: BoxDecoration(
+          color: const Color.fromARGB(255, 224, 231, 231),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: GestureDetector(
-          onDoubleTap: _toggleStatus,
-          onTapDown: (_) => _startLongPressTimer(),
-          onTapUp: (_) => _cancelLongPressTimer(),
-          onTapCancel: () => _cancelLongPressTimer(),
+        child: Icon(
+          Icons.delete,
+          color: Theme.of(context).colorScheme.primary,
+          size: 32,
+        ),
+      ),
+      confirmDismiss: (direction) async {
+        return await showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Delete Task'),
+              content: const Text('Are you sure you want to delete this task?' , style: TextStyle(fontSize: 18),),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel', style: TextStyle(fontSize: 18),),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Delete', style: TextStyle(color: Colors.red, fontSize: 18)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      onDismissed: (direction) {
+        _deleteTask();
+      },
+      child: GestureDetector(
+        onTap: _handleTap,
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 150),
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
           child: Card(
+            margin: EdgeInsets.zero,
             color: isCompleted ? Colors.green[100] : const Color.fromARGB(255, 255, 239, 195),
-            child: Stack( 
+            child: Stack(
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -161,26 +203,21 @@ class _TaskCardState extends State<TaskCard> {
                 ),
                 if (widget.priority == 'High')
                   Positioned(
-                    top: 8,
-                    right: 8,
+                    top: 18,
+                    right: 20,
                     child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 2,
-                            spreadRadius: 1,
-                          ),
-                        ],
+                      decoration: BoxDecoration(
+                        color: const Color.fromARGB(255, 57, 57, 57),
+                        borderRadius: BorderRadius.circular(8),                        
                       ),
                       padding: const EdgeInsets.all(4),
-                      child: Icon(
-                        Icons.star,
-                        color: Theme.of(context).colorScheme.primary,
-                        size: 20,
-                      ),
+                      child:Icon(
+                            Icons.star,
+                            color: Theme.of(context).colorScheme.secondary,
+                            size: 24,
+                          )
+                                               
+                      
                     ),
                   ),
               ],
@@ -193,7 +230,7 @@ class _TaskCardState extends State<TaskCard> {
 
   @override
   void dispose() {
-    _longPressTimer?.cancel();
+    _doubleTapTimer?.cancel();
     super.dispose();
   }
 }

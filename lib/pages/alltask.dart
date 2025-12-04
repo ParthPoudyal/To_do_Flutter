@@ -4,7 +4,9 @@ import '../services/hive_service.dart';
 import '../models/task_model.dart';
 
 class AllTaskPage extends StatefulWidget {
-  const AllTaskPage({super.key});
+  final VoidCallback? onSwitchToCreateTask; // ADD this parameter
+  
+  const AllTaskPage({super.key, this.onSwitchToCreateTask}); // UPDATE constructor
 
   @override
   State<AllTaskPage> createState() => _AllTaskPageState();
@@ -17,6 +19,12 @@ class _AllTaskPageState extends State<AllTaskPage> {
   void initState() {
     super.initState();
     _loadTasks();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadTasks(); // This will refresh data when switching tabs
   }
 
   void _loadTasks() {
@@ -56,6 +64,50 @@ class _AllTaskPageState extends State<AllTaskPage> {
       return 0;
     });
 
+    // ADD THIS EMPTY STATE CHECK:
+    if (tasks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.task_outlined,
+              size: 80,
+              color: Colors.grey[400],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'NO TASKS HERE',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'CREATE A NEW TASK',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[500],
+              ),
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton.icon(
+              onPressed: widget.onSwitchToCreateTask,
+              icon: const Icon(Icons.add),
+              label: const Text('Create Task'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     // Create TaskCard widgets for all tasks (sorted)
     List<Widget> allTaskCards = [];
     
@@ -84,8 +136,12 @@ class _AllTaskPageState extends State<AllTaskPage> {
       child: Padding(
         padding: const EdgeInsets.all(10.0),
         child: Center(
-          child: Column(
-            children: allTaskCards,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10.0),
+            child: Column(
+              children: [Text('ALL TASKS', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),),SizedBox(height: 10),
+               ...allTaskCards],
+            ),
           ),
         ),
       ),

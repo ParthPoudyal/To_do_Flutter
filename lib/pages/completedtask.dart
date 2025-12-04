@@ -20,6 +20,12 @@ class _CompletedTaskPageState extends State<CompletedTaskPage> {
     _loadTasks();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _loadTasks(); // This will refresh data when switching tabs
+  }
+
   void _loadTasks() {
     setState(() {
       allTasks = HiveService.getAllTasks();
@@ -48,6 +54,40 @@ class _CompletedTaskPageState extends State<CompletedTaskPage> {
 
   @override
   Widget build(BuildContext context) {
+    // ADD THIS EMPTY STATE CHECK:
+    if (completedTasks.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              size: 80,
+              color: Colors.grey[400],
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'NO COMPLETED TASKS YET',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Check the All Tasks page to complete some tasks',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey[500],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+
     // Create TaskCard widgets for completed tasks (sorted by priority)
     List<Widget> completedTaskCards = [];
     
@@ -76,10 +116,12 @@ class _CompletedTaskPageState extends State<CompletedTaskPage> {
       child: Padding(
         padding: const EdgeInsets.all(10.0),
         child: Center(
-          child: Wrap(
-            alignment: WrapAlignment.spaceEvenly,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: completedTaskCards,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10.0),
+            child: Column(
+              children: [Text('COMPLETED TASKS', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),),SizedBox(height: 10),
+               ...completedTaskCards],
+            ),
           ),
         ),
       ),

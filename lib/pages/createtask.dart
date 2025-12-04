@@ -64,21 +64,23 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
     return Scaffold(
       body: SingleChildScrollView( // Add this wrapper
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 // Title Section
-                Text(
-                  'Create New Task',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontFamily: GoogleFonts.titilliumWeb().fontFamily,
-                    fontWeight: FontWeight.bold,
+                Center(
+                  child: Text(
+                    'CREATE NEW TASK',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontFamily: GoogleFonts.titilliumWeb().fontFamily,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),
@@ -123,13 +125,13 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
                     prefixIcon: Icon(Icons.priority_high),
                   ),
                   items: [
-                    const DropdownMenuItem(
+                    DropdownMenuItem(
                       value: 'Normal',
                       child: Row(
                         children: [
-                          Icon(Icons.circle, color: Colors.blue, size: 12),
-                          SizedBox(width: 8),
-                          Text('Normal'),
+                          Icon(Icons.circle, color: Theme.of(context).colorScheme.primary, size: 12),
+                          const SizedBox(width: 8),
+                          const Text('Normal'),
                         ],
                       ),
                     ),
@@ -137,8 +139,8 @@ class _CreateTaskPageState extends State<CreateTaskPage> {
                       value: 'High',
                       child: Row(
                         children: [
-                          Icon(Icons.circle, color: Theme.of(context).colorScheme.primary, size: 12),
-                          SizedBox(width: 8),
+                          Icon(Icons.circle, color: const Color.fromARGB(255, 116, 37, 32), size: 12),
+                          const SizedBox(width: 8),
                           const Text('High Priority'),
                         ],
                       ),
